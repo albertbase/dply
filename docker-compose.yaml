@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: Basealbert_app
+    container_name: albert_app
     ports:
       - "8000:80"
     volumes:
@@ -13,13 +13,13 @@ services:
       - ./var:/app/var
     environment:
       DATABASE_URL: "mysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}?serverVersion=8.0.32&charset=utf8mb4"
-      APP_ENV: prod
-      APP_DEBUG: 0
+      APP_ENV: dev
+      APP_DEBUG: "1"
     depends_on:
       db:
         condition: service_healthy
     networks:
-      - Basealbert-network
+      - albert-network
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost/" ]
       interval: 10s
@@ -29,7 +29,7 @@ services:
 
   db:
     image: mysql:8.0
-    container_name: Basealbert_db
+    container_name: albert_db
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -38,9 +38,9 @@ services:
     ports:
       - "3310:3306"
     volumes:
-      - Basealbert-db-data:/var/lib/mysql
+      - albert-db-data:/var/lib/mysql
     networks:
-      - Basealbert-network
+      - albert-network
     healthcheck:
       test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
       interval: 10s
@@ -49,8 +49,8 @@ services:
       start_period: 15s
 
 volumes:
-  Basealbert-db-data:
+  albert-db-data:
 
 networks:
-  Basealbert-network:
+  albert-network:
     driver: bridge
